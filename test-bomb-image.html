@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>炸弹图片测试</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            text-align: center;
+            margin-top: 50px;
+        }
+        .test-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 20px;
+        }
+        .cell {
+            width: 30px;
+            height: 30px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: transparent;
+            border: 1px solid #ddd;
+        }
+        .cell img {
+            width: 100%;
+            height: 100%;
+            display: block;
+        }
+        .status {
+            padding: 10px;
+            border-radius: 5px;
+        }
+        .success {
+            background-color: #d4edda;
+            color: #155724;
+        }
+        .error {
+            background-color: #f8d7da;
+            color: #721c24;
+        }
+    </style>
+</head>
+<body>
+    <h1>炸弹图片测试</h1>
+    <div class="test-container">
+        <h2>同目录图片测试 (12.jpg)</h2>
+        <div class="cell" id="root-image-cell">
+            <img id="root-image" src="12.jpg" alt="炸弹" onload="handleImageLoad('root-image')" onerror="handleImageError('root-image')">
+        </div>
+        <div id="root-image-status" class="status">加载中...</div>
+        
+        <h2>images目录图片测试 (images/12.jpg)</h2>
+        <div class="cell" id="images-image-cell">
+            <img id="images-image" src="images/12.jpg" alt="炸弹" onload="handleImageLoad('images-image')" onerror="handleImageError('images-image')">
+        </div>
+        <div id="images-image-status" class="status">加载中...</div>
+    </div>
+    
+    <script>
+        function handleImageLoad(imageId) {
+            console.log(`${imageId} 图片加载成功`);
+            const statusElement = document.getElementById(`${imageId}-status`);
+            statusElement.textContent = '图片加载成功！';
+            statusElement.className = 'status success';
+        }
+        
+        function handleImageError(imageId) {
+            console.error(`${imageId} 图片加载失败`);
+            const statusElement = document.getElementById(`${imageId}-status`);
+            statusElement.textContent = '图片加载失败！';
+            statusElement.className = 'status error';
+        }
+        
+        // 检查文件是否存在的额外逻辑
+        window.addEventListener('load', function() {
+            console.log('页面加载完成，开始测试图片路径');
+        });
+    </script>
+</body>
+</html>

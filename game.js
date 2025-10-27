@@ -1,40 +1,40 @@
 // 游戏配置
 const GAME_CONFIG = {
-    rows: 31,
-    cols: 31,
+    rows: 20,
+    cols: 54,
     difficulties: {
-        easy: { mines: 181, flagUses: 2 },
-        medium: { mines: 254, flagUses: 3 },
-        hard: { mines: 331, flagUses: 4 }
+        easy: { cakes: 203, flagUses: 2 },
+        medium: { cakes: 285, flagUses: 3 },
+        hard: { cakes: 372, flagUses: 4 }
     }
 };
 
 // 游戏状态
-let gameState = {
-    board: [],
-    minesLeft: 0,
-    score: 0,
-    time: 0,
-    difficulty: 'easy',
-    isPlaying: false,
-    isFirstClick: true,
-    timerInterval: null,
-    gameBoardElement: null,
-    minesLeftElement: null,
-    scoreElement: null,
-    timerElement: null,
-    difficultySelector: null,
-    flagToolButton: null,
-    flagUsesLeft: 0,
-    changeDifficultyButton: null,
-    gameOverModal: null,
-    difficultyModal: null,
-    confirmDifficultyButton: null,
-    modalTitleElement: null,
-    finalScoreElement: null,
-    finalTimeElement: null,
-    playAgainButton: null
-};
+    let gameState = {
+        board: [],
+        bombsLeft: 0,
+        score: 0,
+        time: 0,
+        difficulty: 'easy',
+        isPlaying: false,
+        isFirstClick: true,
+        timerInterval: null,
+        gameBoardElement: null,
+        minesLeftElement: null, // 保持原有ID兼容
+        scoreElement: null,
+        timerElement: null,
+        difficultySelector: null,
+        flagToolButton: null,
+        flagUsesLeft: 0,
+        changeDifficultyButton: null,
+        gameOverModal: null,
+        difficultyModal: null,
+        confirmDifficultyButton: null,
+        modalTitleElement: null,
+        finalScoreElement: null,
+        finalTimeElement: null,
+        playAgainButton: null
+    };
 
 // 初始化游戏
 function initGame() {
@@ -87,11 +87,11 @@ function closeDifficultyModal() {
 
 // 重置工具状态
 function resetTools() {
-    // 设置排雷工具
+    // 设置寻宝工具
     const difficulty = gameState.difficulty || 'easy';
     gameState.flagUsesLeft = GAME_CONFIG.difficulties[difficulty].flagUses;
     gameState.flagToolButton.disabled = true;
-    gameState.flagToolButton.textContent = `排雷 (${gameState.flagUsesLeft})`;
+    gameState.flagToolButton.textContent = `寻宝 (${gameState.flagUsesLeft})`;
 }
 
 // 创建游戏板
@@ -175,16 +175,16 @@ function createGameBoard() {
     gameState.gameBoardElement.parentElement.style.overflow = 'hidden';
 }
 
-// 放置地雷
+// 放置蛋糕
 function placeMines(firstRow, firstCol) {
     const difficulty = gameState.difficulty;
-    const minesCount = GAME_CONFIG.difficulties[difficulty].mines;
-    gameState.minesLeft = minesCount;
-    gameState.minesLeftElement.textContent = gameState.minesLeft;
+    const cakesCount = GAME_CONFIG.difficulties[difficulty].cakes;
+    gameState.bombsLeft = cakesCount;
+    gameState.minesLeftElement.textContent = gameState.bombsLeft;
     
-    let minesPlaced = 0;
+    let cakesPlaced = 0;
     
-    // 确保首次点击的位置及其周围没有地雷
+    // 确保首次点击的位置及其周围没有蛋糕
     const safeZone = new Set();
     for (let r = Math.max(0, firstRow - 1); r <= Math.min(GAME_CONFIG.rows - 1, firstRow + 1); r++) {
         for (let c = Math.max(0, firstCol - 1); c <= Math.min(GAME_CONFIG.cols - 1, firstCol + 1); c++) {
@@ -192,23 +192,23 @@ function placeMines(firstRow, firstCol) {
         }
     }
     
-    // 随机放置地雷
-    while (minesPlaced < minesCount) {
+    // 随机放置蛋糕
+    while (cakesPlaced < cakesCount) {
         const row = Math.floor(Math.random() * GAME_CONFIG.rows);
         const col = Math.floor(Math.random() * GAME_CONFIG.cols);
         const key = `${row}-${col}`;
         
         if (!gameState.board[row][col].isMine && !safeZone.has(key)) {
-            gameState.board[row][col].isMine = true;
-            minesPlaced++;
+            gameState.board[row][col].isMine = true; // 保持isMine属性以减少修改
+            cakesPlaced++;
         }
     }
     
-    // 计算每个格子周围的地雷数
+    // 计算每个格子周围的蛋糕数
     calculateNeighborMines();
 }
 
-// 计算每个格子周围的地雷数
+// 计算每个格子周围的蛋糕数
 function calculateNeighborMines() {
     for (let row = 0; row < GAME_CONFIG.rows; row++) {
         for (let col = 0; col < GAME_CONFIG.cols; col++) {
@@ -219,7 +219,7 @@ function calculateNeighborMines() {
                 for (let r = Math.max(0, row - 1); r <= Math.min(GAME_CONFIG.rows - 1, row + 1); r++) {
                     for (let c = Math.max(0, col - 1); c <= Math.min(GAME_CONFIG.cols - 1, col + 1); c++) {
                         if (r !== row || c !== col) {
-                            if (gameState.board[r][c].isMine) {
+                            if (gameState.board[r][c].isMine) { // 保持isMine属性以减少修改
                                 count++;
                             }
                         }
@@ -241,7 +241,7 @@ function handleCellClick(row, col) {
     // 如果格子已经被揭示或标记，则忽略
     if (cell.isRevealed || cell.isFlagged) return;
     
-    // 首次点击时放置地雷
+    // 首次点击时放置蛋糕
     if (gameState.isFirstClick) {
         gameState.isFirstClick = false;
         placeMines(row, col);
@@ -272,9 +272,9 @@ function handleCellRightClick(row, col) {
     // 更新显示
     updateCellDisplay(row, col);
     
-    // 更新剩余地雷数
-    gameState.minesLeft += cell.isFlagged ? -1 : 1;
-    gameState.minesLeftElement.textContent = gameState.minesLeft;
+    // 更新剩余炸弹数
+    gameState.bombsLeft += cell.isFlagged ? -1 : 1;
+    gameState.minesLeftElement.textContent = gameState.bombsLeft;
     
     // 检查游戏是否结束
     checkGameState();
@@ -316,24 +316,49 @@ function updateCellDisplay(row, col) {
     const cell = gameState.board[row][col];
     const cellElement = getCellElement(row, col);
     
-    if (!cellElement) return;
+    if (!cellElement) {
+        console.error('找不到单元格元素:', row, col);
+        return;
+    }
     
-    // 清除所有类
+    // 清除所有类和内容
     cellElement.className = 'cell';
+    cellElement.innerHTML = '';
     
     if (cell.isRevealed) {
         cellElement.classList.add('revealed');
         
         if (cell.isMine) {
-            cellElement.classList.add('mine');
-            cellElement.textContent = '💣';
+            // 使用同目录下的12.jpg图片作为炸弹
+            const img = document.createElement('img');
+            img.src = '12.jpg';
+            img.alt = '炸弹';
+            
+            // 设置图片样式确保正常显示
+            img.style.width = '100%';
+            img.style.height = '100%';
+            img.style.display = 'block';
+            
+            // 清除之前的内容并添加图片
+            cellElement.innerHTML = '';
+            cellElement.appendChild(img);
+            
+            // 添加蛋糕样式类
+            cellElement.classList.add('cake');
+            
+            // 设置flex布局确保图片居中
+            cellElement.style.display = 'flex';
+            cellElement.style.justifyContent = 'center';
+            cellElement.style.alignItems = 'center';
+            cellElement.style.background = 'transparent';
+            cellElement.style.border = 'none';
         } else if (cell.neighborMines > 0) {
             cellElement.classList.add(`number-${cell.neighborMines}`);
             cellElement.textContent = cell.neighborMines;
         }
     } else if (cell.isFlagged) {
         cellElement.classList.add('flagged');
-        cellElement.textContent = '🚩';
+        cellElement.textContent = '🎯';
     }
 }
 
@@ -342,31 +367,31 @@ function getCellElement(row, col) {
     return document.querySelector(`.cell[data-row="${row}"][data-col="${col}"]`);
 }
 
-// 使用排雷工具
+// 使用寻宝工具
 function useFlagTool() {
     if (!gameState.isPlaying || gameState.flagToolButton.disabled || gameState.flagUsesLeft <= 0) return;
     
-    // 查找未揭示且为地雷的格子
-    const mineCells = [];
+    // 查找未揭示且为炸弹的格子
+    const cakeCells = [];
     for (let row = 0; row < GAME_CONFIG.rows; row++) {
         for (let col = 0; col < GAME_CONFIG.cols; col++) {
             const cell = gameState.board[row][col];
-            if (!cell.isRevealed && cell.isMine && !cell.isFlagged) {
-                mineCells.push(cell);
+            if (!cell.isRevealed && cell.isMine && !cell.isFlagged) { // 保持isMine属性以减少修改
+                cakeCells.push(cell);
             }
         }
     }
     
-    if (mineCells.length > 0) {
-        // 随机选择一个地雷格子
-        const mineCell = mineCells[Math.floor(Math.random() * mineCells.length)];
+    if (cakeCells.length > 0) {
+        // 随机选择一个炸弹格子
+        const cakeCell = cakeCells[Math.floor(Math.random() * cakeCells.length)];
         
-        // 自动标记地雷
-        handleCellRightClick(mineCell.row, mineCell.col);
+        // 自动标记炸弹
+        handleCellRightClick(cakeCell.row, cakeCell.col);
         
         // 减少使用次数
         gameState.flagUsesLeft--;
-        gameState.flagToolButton.textContent = `排雷 (${gameState.flagUsesLeft})`;
+        gameState.flagToolButton.textContent = `寻宝 (${gameState.flagUsesLeft})`;
         
         // 如果没有剩余次数，禁用按钮
         if (gameState.flagUsesLeft <= 0) {
@@ -379,8 +404,8 @@ function useFlagTool() {
 function checkGameState() {
     // 检查是否所有非地雷格子都被揭示
     let revealedCount = 0;
-    let totalNonMines = GAME_CONFIG.rows * GAME_CONFIG.cols - 
-                        GAME_CONFIG.difficulties[gameState.difficultySelector.value].mines;
+    let totalNonCakes = GAME_CONFIG.rows * GAME_CONFIG.cols - 
+                        GAME_CONFIG.difficulties[gameState.difficultySelector.value].cakes;
     
     for (let row = 0; row < GAME_CONFIG.rows; row++) {
         for (let col = 0; col < GAME_CONFIG.cols; col++) {
@@ -391,7 +416,7 @@ function checkGameState() {
         }
     }
     
-    if (revealedCount === totalNonMines) {
+    if (revealedCount === totalNonCakes) {
         // 游戏胜利
         gameOver(true);
     }
@@ -402,7 +427,7 @@ function gameOver(isWin) {
     gameState.isPlaying = false;
     stopTimer();
     
-    // 显示所有地雷
+    // 显示所有蛋糕
     for (let row = 0; row < GAME_CONFIG.rows; row++) {
         for (let col = 0; col < GAME_CONFIG.cols; col++) {
             const cell = gameState.board[row][col];
@@ -418,7 +443,7 @@ function gameOver(isWin) {
         }
     }
     
-    // 如果胜利，给所有正确标记的地雷加分
+    // 如果胜利，给所有正确标记的蛋糕加分
     if (isWin) {
         let correctFlags = 0;
         for (let row = 0; row < GAME_CONFIG.rows; row++) {
@@ -430,7 +455,7 @@ function gameOver(isWin) {
             }
         }
         
-        // 额外奖励分数：剩余时间 * 10 + 正确标记的地雷 * 20
+        // 额外奖励分数：剩余时间 * 10 + 正确标记的蛋糕 * 20
         const bonusScore = gameState.time * 10 + correctFlags * 20;
         gameState.score += bonusScore;
         gameState.scoreElement.textContent = gameState.score;
@@ -456,7 +481,7 @@ function startGame() {
     // 重置游戏状态
     gameState.score = 0;
     gameState.time = 0;
-    gameState.minesLeft = 0;
+    gameState.bombsLeft = 0;
     gameState.isPlaying = true;
     gameState.isFirstClick = true;
     
@@ -477,8 +502,31 @@ function startGame() {
         gameState.timerInterval = null;
     }
     
+    // 自动为玩家揭示一个安全格子
+    autoRevealFirstCell();
+    
     // 关闭难度选择模态框
     closeDifficultyModal();
+}
+
+// 自动揭示第一个安全格子
+function autoRevealFirstCell() {
+    // 随机选择一个中心附近的格子作为第一个安全格子
+    const centerRow = Math.floor(GAME_CONFIG.rows / 2);
+    const centerCol = Math.floor(GAME_CONFIG.cols / 2);
+    const radius = Math.min(5, Math.floor(GAME_CONFIG.rows / 4), Math.floor(GAME_CONFIG.cols / 4));
+    
+    let startRow, startCol;
+    // 在中心区域随机选择一个位置
+    startRow = centerRow + Math.floor(Math.random() * (radius * 2 + 1)) - radius;
+    startCol = centerCol + Math.floor(Math.random() * (radius * 2 + 1)) - radius;
+    
+    // 确保在有效范围内
+    startRow = Math.max(0, Math.min(GAME_CONFIG.rows - 1, startRow));
+    startCol = Math.max(0, Math.min(GAME_CONFIG.cols - 1, startCol));
+    
+    // 处理首次点击
+    handleCellClick(startRow, startCol);
 }
 
 // 停止游戏

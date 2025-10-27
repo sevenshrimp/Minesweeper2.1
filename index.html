@@ -3,17 +3,17 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>扫雷游戏</title>
+    <title>扫雷游戏【英明版】</title>
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
     <div class="game-container">
-        <h1>扫雷游戏</h1>
+        <h1>扫雷游戏【英明版】</h1>
         
         <div class="game-info">
             <div class="stats">
                 <div class="stat-item">
-                    <span>剩余地雷：</span>
+                    <span>剩余炸弹：</span>
                     <span id="mines-left">0</span>
                 </div>
                 <div class="stat-item">
@@ -28,7 +28,7 @@
             </div>
             
             <div class="tools">
-                <button id="flag-tool" class="tool-btn">排雷 (2)</button>
+                <button id="flag-tool" class="tool-btn">标记地雷 (2)</button>
                 <button id="change-difficulty-btn" class="btn">选择难度</button>
             </div>
         </div>
@@ -52,9 +52,9 @@
             <h2>选择游戏难度</h2>
             <div style="margin: 20px 0;">
                 <select id="difficulty-selector" style="width: 100%; padding: 10px; font-size: 1rem;">
-                    <option value="easy">简单 (400个地雷)</option>
-                    <option value="medium">中等 (500个地雷)</option>
-                    <option value="hard">困难 (600个地雷)</option>
+                    <option value="easy">简单 (203个炸弹)</option>
+                    <option value="medium">中等 (285个炸弹)</option>
+                    <option value="hard">困难 (372个炸弹)</option>
                 </select>
             </div>
             <button id="confirm-difficulty-btn" class="btn">开始游戏</button>

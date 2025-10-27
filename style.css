@@ -167,8 +167,6 @@ h1 {
 
 .game-board {
     display: grid;
-    grid-template-columns: repeat(31, 1fr);
-    grid-template-rows: repeat(31, 1fr);
     gap: 0px;
     padding: 15px;
     background-color: #ccc;
@@ -249,40 +247,64 @@ h1 {
 }
 
 .cell {
-    background-color: #c0c0c0;
-    border: 1px outset #ddd;
+    background-color: #f5f5f5;
+    border: 2px outset #e0e0e0;
     display: flex;
     justify-content: center;
     align-items: center;
-    font-size: 14px;
+    font-size: 16px;
     font-weight: bold;
     cursor: pointer;
     user-select: none;
-    transition: all 0.1s ease;
+    transition: all 0.2s ease;
     aspect-ratio: 1/1;
     box-sizing: border-box;
     min-width: 20px;
     min-height: 20px;
+    border-radius: 4px;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+}
+
+.cell:hover:not(.revealed) {
+    background-color: #e8e8e8;
+    transform: translateY(-1px);
+    box-shadow: 0 4px 8px rgba(0,0,0,0.15);
 }
 
 .cell.revealed {
-    background-color: #e0e0e0;
-    border: 1px solid #999;
+    background-color: #ffffff;
+    border: 1px solid #ccc;
     cursor: default;
+    box-shadow: inset 0 1px 3px rgba(0,0,0,0.1);
 }
 
 .cell.flagged {
-    background-color: #c0c0c0;
+    background-color: #ffe4e1;
+    border-color: #ffb3b3;
+    transform: scale(1.05);
 }
 
-.cell.mine {
-    background-color: #ff4444;
-    color: white;
+.cell.cake {
+    background-color: transparent;
+    color: #8b0000;
+    border: none;
+    border-radius: 4px;
+    animation: none;
+    font-size: 1.5em;
+    padding: 0;
+    margin: 0;
 }
 
 .cell.exploded {
-    background-color: #ff0000;
-    color: white;
+    background-color: #ff99cc;
+    color: #8b0000;
+    border: 2px solid #ff69b4;
+    border-radius: 50%;
+}
+
+@keyframes pulse {
+    from { transform: scale(0.9); }
+    to { transform: scale(1.1); }
 }
 
 /* 数字颜色 */
